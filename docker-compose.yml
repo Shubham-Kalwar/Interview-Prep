@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: interview-prep-db
+    environment:
+      POSTGRES_USER: interview_prep
+      POSTGRES_PASSWORD: interview_prep_password
+      POSTGRES_DB: interview_prep
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - interview-prep-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: interview-prep-app
+    environment:
+      DATABASE_URL: postgresql://interview_prep:interview_prep_password@postgres:5432/interview_prep
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: your-secret-key-change-in-production
+    ports:
+      - '3000:3000'
+    depends_on:
+      - postgres
+    networks:
+      - interview-prep-network
+
+volumes:
+  postgres_data:
+
+networks:
+  interview-prep-network:
+    driver: bridge
